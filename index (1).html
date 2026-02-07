@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Valentine’s Day Booboo ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Pacifico&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#ff9a9e;
+  transition:background 1s ease;
+  font-family:'Poppins', sans-serif;
+}
+
+.card{
+  width:90%;
+  max-width:900px;
+  min-height:65vh;
+  background:#fff;
+  border-radius:25px;
+  padding:60px 40px;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.25);
+  transform:rotateY(90deg) scale(.8);
+  opacity:0;
+  transition:all 0.9s cubic-bezier(.19,1,.22,1);
+  position:relative;
+  z-index:2;
+}
+
+.card.show{
+  transform:rotateY(0deg) scale(1);
+  opacity:1;
+}
+
+/* DEFAULT HEADING (other pages) */
+h1{
+  font-family:'Pacifico', cursive;
+  font-size:3rem;
+  margin-bottom:25px;
+  color:#ff4d6d;
+}
+
+/* FIRST PAGE HEADING FIX */
+.first-title{
+  font-family:'Poppins', sans-serif !important;
+  font-size:2.6rem;
+  font-weight:600;
+  letter-spacing:1px;
+  color:#ff4d6d;
+}
+
+p{
+  font-size:1.4rem;
+  line-height:1.8;
+  color:#333;
+}
+
+/* POLL */
+.poll{margin-top:30px;}
+.poll button{
+  padding:14px 30px;
+  font-size:1.1rem;
+  border:none;
+  border-radius:30px;
+  margin:10px;
+  cursor:pointer;
+}
+.good{background:#ff4d6d;color:#fff;}
+.avg{background:#adb5bd;color:#000;}
+.selected{transform:scale(1.15);box-shadow:0 0 20px rgba(0,0,0,.3);}
+.response{margin-top:20px;font-size:1.1rem;color:#6a1b9a;}
+
+/* EMOJI */
+.emoji{
+  position:fixed;
+  font-size:2rem;
+  pointer-events:none;
+  animation:floatUp 2.5s ease-out forwards;
+}
+@keyframes floatUp{
+  from{opacity:1;transform:translateY(0);}
+  to{opacity:0;transform:translateY(-120px) scale(1.5);}
+}
+
+/* FIREWORKS */
+#fireworks{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  display:none;
+}
+
+.tap{
+  position:fixed;
+  bottom:18px;
+  font-size:12px;
+  opacity:.6;
+  z-index:3;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card show" id="card"></div>
+<div class="tap">tap anywhere 😏</div>
+
+<script>
+const pages = [
+
+/* FIRST PAGE — READABLE FONT */
+`<h1 class="first-title">CHALIYE AARAMBH KARTE HAI ❤️</h1>
+<p>
+VALENTINE’S DAY<br>
+baaki logo jaisa <strong>romantic nahi</strong>,<br>
+but <strong>maja aayega</strong> Booboo 😜<br><br>
+⚠️ Warning: aage full bakchodi hai
+</p>`,
+
+`<p>Tumhari entry meri life mein planned nahi thi,<br>
+par honestly… best unplanned decision nikli.</p>`,
+
+`<p>Main bolta hoon mujhe drama pasand nahi,<br>
+phir bhi tumhara drama main bina skip ke dekhta hoon 😌</p>`,
+
+`<p>Tum perfect nahi ho.<br>Main bhi nahi hoon.<br>
+Isiliye hum <b>choose</b> karte hain 😏</p>`,
+
+`<p>Tum gussa hoti ho toh main chup rehta hoon,<br>
+kyunki tum zyada important ho.</p>`,
+
+/* SHAYARI + POLL */
+`<h1>Shayari Break 😜</h1>
+<p style="font-style:italic">
+“Tumhe dekh ke laga thoda zyada smart hai 😏<br>
+phir samajh aaya… bas meri type hai 😌<br><br>
+Aur haan, tum perfect nahi ho,<br>
+par meri patience test karne mein number one ho 😜”
+</p>
+<div class="poll">
+<p>Ab batao 😏</p>
+<button class="good" onclick="vote('good')">Bohot achi 😂</button>
+<button class="avg" onclick="vote('avg')">Average 😜</button>
+<div class="response" id="response"></div>
+</div>`,
+
+`<p>Tumhari aadatein irritating hain,<br>
+par ab wahi irritation miss hoti hai 😅</p>`,
+
+`<p>Tum meri life ka highlight nahi,<br>
+tum woh habit ho jo jaati hi nahi.</p>`,
+
+/* FINAL */
+`<h1>I LOVE YOU BOOBOO ❤️</h1>
+<p>
+Bakchodi ke beech bhi ek sach hai —<br>
+main tumhe <b>hamesha</b> choose karta hoon 😌
+</p>`
+];
+
+const colors=[
+"#ff9a9e","#a18cd1","#fbc2eb","#84fab0",
+"#fccb90","#a1c4fd","#89f7fe","#000000"
+];
+
+let index=0;
+const card=document.getElementById("card");
+card.innerHTML=pages[0];
+
+/* PAGE CHANGE */
+document.addEventListener("click",(e)=>{
+  if(e.target.tagName==="BUTTON")return;
+  if(index>=pages.length-1)return;
+
+  card.classList.remove("show");
+  setTimeout(()=>{
+    index++;
+    card.innerHTML=pages[index];
+    document.body.style.background=colors[index];
+    card.classList.add("show");
+
+    if(index===pages.length-1){
+      startFireworks();
+    }
+  },500);
+});
+
+/* POLL */
+function vote(type){
+  document.querySelectorAll('.poll button').forEach(b=>b.classList.remove('selected'));
+  const res=document.getElementById("response");
+
+  if(type==="good"){
+    document.querySelector('.good').classList.add('selected');
+    res.innerText="Good taste 😎";
+    throwEmoji("💋");
+  }else{
+    document.querySelector('.avg').classList.add('selected');
+    res.innerText="Oye 😜";
+    throwEmoji("👊");
+  }
+}
+
+function throwEmoji(emoji){
+  for(let i=0;i<10;i++){
+    const e=document.createElement("div");
+    e.className="emoji";
+    e.innerText=emoji;
+    e.style.left=Math.random()*100+"%";
+    e.style.bottom="20%";
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(),2500);
+  }
+}
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;canvas.height=innerHeight;
+let fw=[],particles=[];
+
+function Firework(){
+  this.x=Math.random()*canvas.width;
+  this.y=canvas.height;
+  this.ty=Math.random()*canvas.height/2;
+  this.vy=-7;
+  this.exploded=false;
+}
+Firework.prototype.update=function(){
+  this.y+=this.vy;
+  if(this.y<=this.ty&&!this.exploded){
+    this.exploded=true;
+    for(let i=0;i<80;i++)particles.push(new Particle(this.x,this.y));
+  }
+};
+Firework.prototype.draw=function(){
+  ctx.fillStyle="#fff";
+  ctx.fillRect(this.x,this.y,2,10);
+};
+
+function Particle(x,y){
+  this.x=x;this.y=y;
+  this.vx=(Math.random()-.5)*6;
+  this.vy=(Math.random()-.5)*6;
+  this.life=60;
+  this.color=`hsl(${Math.random()*360},100%,60%)`;
+}
+Particle.prototype.update=function(){
+  this.x+=this.vx;
+  this.y+=this.vy;
+  this.vy+=0.05;
+  this.life--;
+};
+Particle.prototype.draw=function(){
+  ctx.fillStyle=this.color;
+  ctx.fillRect(this.x,this.y,3,3);
+};
+
+function animateFireworks(){
+  ctx.fillStyle="rgba(0,0,0,.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  if(Math.random()<0.05)fw.push(new Firework());
+
+  fw.forEach((f,i)=>{f.update();f.draw();if(f.exploded)fw.splice(i,1);});
+  particles.forEach((p,i)=>{p.update();p.draw();if(p.life<=0)particles.splice(i,1);});
+
+  requestAnimationFrame(animateFireworks);
+}
+function startFireworks(){
+  canvas.style.display="block";
+  animateFireworks();
+}
+</script>
+
+</body>
+</html>
